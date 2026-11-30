@@ -21,6 +21,9 @@
                     <div class="small">{{ $d->tenNguoiDat() }} · <a href="tel:{{ $d->sdtNguoiDat() }}">{{ $d->sdtNguoiDat() }}</a></div>
                     <div class="small">Nội dung CK: <strong class="font-monospace">{{ $d->ma_don }}</strong> · Cọc <strong>{{ $tien($d->tien_coc) }}</strong>
                         · giữ tới {{ $d->giu_cho_den?->format('H:i') }}</div>
+                    @if ($d->anh_bill_chuyen)
+                        <a href="{{ route('quan-ly.dat-san.bill', $d) }}" target="_blank" class="small"><i class="bi bi-image"></i> Xem ảnh biên lai</a>
+                    @endif
                     @if ($d->bao_da_chuyen_luc)
                         <div class="small text-primary fw-semibold"><i class="bi bi-send-check"></i> Khách báo đã chuyển lúc {{ $d->bao_da_chuyen_luc->format('H:i') }} — kiểm tra app ngân hàng</div>
                     @endif

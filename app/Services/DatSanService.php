@@ -301,15 +301,20 @@ class DatSanService
 
     // =============================================================== CHỐNG BÙNG / BÁO CHUYỂN KHOẢN
 
-    public const PHUT_GIU_SAU_BAO_CHUYEN = 120;
+    public const PHUT_GIU_SAU_BAO_CHUYEN = 15;
     public const PHAT_BAO_SAI = 5;
     public const PHAT_KHONG_TRA_DU = 20;
     public const NGAY_CAM = 30;
 
     /** Khách bấm "Tôi đã chuyển khoản": mỗi đơn 1 lần, giữ chỗ thêm 2 tiếng, báo email chủ sân + nhân viên. */
-    public function baoDaChuyen(DatSan $don, User $khach): DatSan
+    public function baoDaChuyen(DatSan $don, User $khach, \Illuminate\Http\UploadedFile $bill): DatSan
     {
-        $don = DB::transaction(function () use ($don, $khach) {
+        $hoSo = $don->san->chuSan->hoSoChuSan;
+        if ($hoSo?->phuong_thuc_tt === 'payos' && $hoSo->payos_client_id && $hoSo->payos_api_key && $hoSo->payos_checksum_key) {
+            $this->loi('Sân này thanh toán tự động qua PayOS, không cần báo chuyển khoản.');
+        }
+
+        $don = DB::transaction(function () use ($don, $khach, $bill) {
             $don = DatSan::lockForUpdate()->findOrFail($don->id);
             if ((int) $don->khach_id !== $khach->id || $don->trang_thai !== 'cho_thanh_toan') {
                 $this->loi('Đơn này không còn chờ cọc.');
@@ -318,7 +323,7 @@ class DatSanService
                 $this->loi('Bạn đã báo chuyển khoản cho đơn này rồi. Chủ sân đang kiểm tra.');
             }
             $den = now()->addMinutes(self::PHUT_GIU_SAU_BAO_CHUYEN);
-            $don->forceFill(['bao_da_chuyen_luc' => now(), 'giu_cho_den' => $don->giu_cho_den?->gt($den) ? $don->giu_cho_den : $den])->save();
+            $don->forceFill(['bao_da_chuyen_luc' => now(), 'anh_bill_chuyen' => $bill->store('bill-chuyen', 'local'), 'giu_cho_den' => $don->giu_cho_den?->gt($den) ? $don->giu_cho_den : $den])->save();
 
             return $don;
         });

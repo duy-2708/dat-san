@@ -38,10 +38,12 @@
                         @if ($don->bao_da_chuyen_luc)
                             <div class="alert alert-info py-2 small"><i class="bi bi-envelope-check"></i> Bạn đã báo chuyển lúc {{ $don->bao_da_chuyen_luc->format('H:i') }}. Chủ sân đã nhận email và đang kiểm tra.</div>
                         @else
-                            <form method="POST" action="{{ route('khach.dat-san.da-chuyen', $don) }}" class="mb-3"
+                            <form method="POST" action="{{ route('khach.dat-san.da-chuyen', $don) }}" class="mb-3" enctype="multipart/form-data"
                                   onsubmit="return confirm('Chỉ bấm khi ĐÃ chuyển xong. Báo sai sẽ bị huỷ đơn và trừ uy tín. Tiếp tục?')">@csrf
+                                <label class="form-label small mb-1">Ảnh chụp biên lai chuyển khoản</label>
+                                <input type="file" name="bill" accept="image/*" class="form-control form-control-sm mb-2" required>
                                 <button class="btn btn-primary w-100"><i class="bi bi-send-check"></i> Tôi đã chuyển khoản</button>
-                                <div class="form-text">Bấm 1 lần: chủ sân nhận email, chỗ được giữ thêm 2 tiếng để chủ sân kiểm tra.</div>
+                                <div class="form-text">Phải có ảnh biên lai. Chỗ được giữ thêm 15 phút để chủ sân kiểm tra.</div>
                             </form>
                         @endif
                     @endif

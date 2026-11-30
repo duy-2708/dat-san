@@ -150,4 +150,12 @@ class DatSanController extends Controller
 
         return back()->with('thanh_cong', "Đã ghi nhận hoàn cọc {$datSan->ma_don}.");
     }
+
+    public function bill(DatSan $datSan): \Symfony\Component\HttpFoundation\Response
+    {
+        Gate::authorize('view', $datSan);
+        abort_unless($datSan->anh_bill_chuyen, 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($datSan->anh_bill_chuyen);
+    }
 }

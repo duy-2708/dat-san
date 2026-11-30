@@ -59,9 +59,10 @@ class DatSanController extends Controller
 
     public function daChuyen(Request $request, DatSan $datSan): RedirectResponse
     {
-        $this->datSan->baoDaChuyen($datSan, $request->user());
+        $request->validate(['bill' => ['required', 'image', 'max:5120']], ['bill.required' => 'Bạn cần tải ảnh chụp biên lai chuyển khoản.']);
+        $this->datSan->baoDaChuyen($datSan, $request->user(), $request->file('bill'));
 
-        return back()->with('thanh_cong', 'Đã báo chủ sân. Chỗ được giữ thêm 2 tiếng trong lúc chủ sân kiểm tra.');
+        return back()->with('thanh_cong', 'Đã báo chủ sân. Chỗ được giữ thêm 15 phút trong lúc chủ sân kiểm tra.');
     }
 
     public function thanhToan(DatSan $datSan): View

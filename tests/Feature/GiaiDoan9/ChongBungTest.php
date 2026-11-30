@@ -6,7 +6,9 @@ use App\Models\DatSan;
 use App\Models\User;
 use App\Notifications\KhachBaoDaChuyen;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\GiaiDoan3\CoSanDeDat;
 use Tests\TestCase;
 
@@ -24,28 +26,41 @@ class ChongBungTest extends TestCase
     public function test_bao_da_chuyen_mot_lan_giu_them_va_bao_email(): void
     {
         Notification::fake();
+        Storage::fake('local');
         $nv = User::factory()->nhanVienCua($this->chu)->create();
         $khach = User::factory()->create();
         $this->datOnline($khach, $this->a, '17:00');
         $don = DatSan::firstOrFail();
 
-        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen")->assertSessionHasNoErrors();
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")])->assertSessionHasNoErrors();
         $don->refresh();
         $this->assertNotNull($don->bao_da_chuyen_luc);
-        $this->assertTrue($don->giu_cho_den->gte(now()->addMinutes(119)));
+        $this->assertTrue($don->giu_cho_den->between(now()->addMinutes(14), now()->addMinutes(16)));
+        Storage::disk('local')->assertExists($don->anh_bill_chuyen);
         Notification::assertSentTo([$this->chu, $nv], KhachBaoDaChuyen::class);
 
-        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen")->assertSessionHasErrors('dat_san');
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")])->assertSessionHasErrors('dat_san');
         $this->actingAs($this->chu)->get('/quan-ly/dat-san')->assertSee('Khách báo đã chuyển');
+    }
+
+    public function test_khong_co_bill_thi_khong_bao_chuyen(): void
+    {
+        Storage::fake('local');
+        $khach = User::factory()->create();
+        $this->datOnline($khach, $this->a, '17:00');
+        $don = DatSan::firstOrFail();
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen")->assertSessionHasErrors('bill');
+        $this->assertNull($don->fresh()->bao_da_chuyen_luc);
     }
 
     public function test_khong_thay_tien_huy_don_tru_uy_tin_hai_lan_thi_cam(): void
     {
+        Storage::fake('local');
         $khach = User::factory()->create();
         foreach (['17:00', '19:00'] as $i => $gio) {
             $this->datOnline($khach, $this->a, $gio);
             $don = DatSan::latest('id')->firstOrFail();
-            $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen");
+            $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")]);
             $this->actingAs($this->chu)->patch("/quan-ly/dat-san/{$don->ma_don}/khong-thay-tien")->assertSessionHasNoErrors();
             $this->assertSame('da_huy', $don->fresh()->trang_thai);
         }
@@ -81,5 +96,17 @@ class ChongBungTest extends TestCase
         \Illuminate\Support\Facades\Auth::logout();
         $this->post('/register', ['name' => 'X', 'email' => $khach->email, 'so_dien_thoai' => '0988777666',
             'password' => 'matkhau123', 'password_confirmation' => 'matkhau123'])->assertSessionHasErrors('email');
+    }
+
+    public function test_san_payos_khong_cho_bao_chuyen_thu_cong(): void
+    {
+        Storage::fake('local');
+        $khach = User::factory()->create();
+        $this->datOnline($khach, $this->a, '17:00');
+        $don = DatSan::firstOrFail();
+        $this->chu->hoSoChuSan->forceFill(['phuong_thuc_tt' => 'payos', 'payos_client_id' => 'cid', 'payos_api_key' => 'k', 'payos_checksum_key' => 'c'])->save();
+
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")])->assertSessionHasErrors('dat_san');
+        $this->assertNull($don->fresh()->bao_da_chuyen_luc);
     }
 }

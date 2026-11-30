@@ -100,7 +100,8 @@ class ThongBaoTest extends TestCase
         $khach = User::factory()->create();
         $this->datOnline($khach, $this->a);
         $don = DatSan::firstOrFail();
-        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen")->assertSessionHasNoErrors();
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => \Illuminate\Http\UploadedFile::fake()->image("bill.jpg")])->assertSessionHasNoErrors();
 
         $this->assertSame(2, $this->chu->notifications()->count());
         $this->actingAs($this->chu)->get('/')->assertSee('2 cập nhật')->assertSee('Cần xử lý (1)');
