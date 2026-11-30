@@ -33,7 +33,7 @@ class WebhookController extends Controller
         $kq = $quanLyCong->cong($cong)->docWebhook($payload, $hoSo);
 
         if (! $kq) {
-            $this->ghiLog($cong, 'sai_chu_ky:'.Str::uuid(), null, false, 'sai_chu_ky', $payload);
+            \Illuminate\Support\Facades\Log::channel('daily')->warning('Webhook sai chữ ký', ['cong' => $cong, 'ip' => $request->ip()]);
 
             return response()->json(['success' => false, 'message' => 'invalid signature'], 400);
         }

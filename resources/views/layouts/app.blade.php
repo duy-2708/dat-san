@@ -123,7 +123,7 @@
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ route('bang-dieu-khien') }}">Bảng điều khiển</a></li>
                             @if (auth()->user()->laKhach())
-                                <li><a class="dropdown-item" href="{{ route('cau-thu.show', auth()->user()) }}">Hồ sơ cầu thủ</a></li>
+                                <li><a class="dropdown-item" href="{{ auth()->user()->linkCauThu() }}">Hồ sơ cầu thủ</a></li>
                                 <li><a class="dropdown-item" href="{{ route('khach.doi.create') }}">Tạo đội</a></li>
                             @endif
                             <li><a class="dropdown-item" href="{{ route('bao-mat') }}"><i class="bi bi-shield-lock"></i> Bảo mật tài khoản

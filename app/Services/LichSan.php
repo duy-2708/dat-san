@@ -25,8 +25,6 @@ class LichSan
 
     public function tuan(San $san, CarbonInterface $tuNgay, int $soNgay = 7, bool $chiTiet = false): array
     {
-        $this->datSan->nhaChoQuaHan();
-
         $tu = Carbon::parse($tuNgay)->startOfDay();
         $den = $tu->copy()->addDays($soNgay - 1);
 

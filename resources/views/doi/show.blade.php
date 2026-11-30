@@ -18,7 +18,7 @@
         <div class="flex-grow-1">
             <h1 class="h4 mb-1">{{ $doi->ten }}</h1>
             <div class="small text-muted">{{ $doi->tinhThanh?->ten }} · {{ $dangChoi->count() }} thành viên · Đội trưởng
-                <a href="{{ route('cau-thu.show', $doi->doiTruong) }}">{{ $doi->doiTruong->name }}</a></div>
+                <a href="{{ $doi->doiTruong->linkCauThu() }}">{{ $doi->doiTruong->name }}</a></div>
             @if ($doi->mo_ta) <p class="small mb-0 mt-1">{{ $doi->mo_ta }}</p> @endif
         </div>
         @auth
@@ -53,7 +53,7 @@
                     <div class="d-flex align-items-center gap-2 border rounded p-2">
                         <img src="{{ $tv->user->anhDaiDienUrl() }}" width="40" height="40" class="rounded-circle object-fit-cover" alt="">
                         <div class="flex-grow-1 small">
-                            <a href="{{ route('cau-thu.show', $tv->user) }}" class="fw-semibold">{{ $tv->user->name }}</a>
+                            <a href="{{ $tv->user->linkCauThu() }}" class="fw-semibold">{{ $tv->user->name }}</a>
                             @if ($tv->vai_tro === 'doi_truong') <span class="badge bg-warning text-dark">C</span> @endif
                             @if ($tv->so_ao !== null) <span class="badge bg-light text-dark border">#{{ $tv->so_ao }}</span> @endif
                             <div class="text-muted">{{ \App\Http\Controllers\CauThuController::VI_TRI[$tv->user->vi_tri_so_truong] ?? '' }} · {{ $tv->user->uyTinNhan() }}</div>
@@ -76,7 +76,7 @@
                 <h3 class="h6 mt-3">Xin vào đội</h3>
                 @foreach ($choDuyet as $tv)
                     <div class="d-flex justify-content-between align-items-center small border-bottom py-1">
-                        <a href="{{ route('cau-thu.show', $tv->user) }}">{{ $tv->user->name }} · {{ $tv->user->uyTinNhan() }}</a>
+                        <a href="{{ $tv->user->linkCauThu() }}">{{ $tv->user->name }} · {{ $tv->user->uyTinNhan() }}</a>
                         <span class="d-flex gap-1">
                             <form method="POST" action="{{ route('khach.doi.duyet', $tv) }}">@csrf @method('PATCH')<input type="hidden" name="dong_y" value="1"><button class="btn btn-sm btn-success py-0">Nhận</button></form>
                             <form method="POST" action="{{ route('khach.doi.duyet', $tv) }}">@csrf @method('PATCH')<input type="hidden" name="dong_y" value="0"><button class="btn btn-sm btn-secondary py-0">Từ chối</button></form>

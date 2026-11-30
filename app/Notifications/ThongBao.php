@@ -2,10 +2,14 @@
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class ThongBao extends Notification
+class ThongBao extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public function __construct(public string $tieuDe, public string $noiDung, public ?string $url = null, public string $icon = 'bell')
     {
     }

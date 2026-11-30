@@ -46,6 +46,6 @@ class CauThuController extends Controller
         }
         $u->fill(['name' => $d['name'], 'vi_tri_so_truong' => $d['vi_tri_so_truong'] ?? null])->save();
 
-        return redirect()->route('cau-thu.show', $u)->with('thanh_cong', 'Đã lưu hồ sơ.');
+        return redirect($u->linkCauThu())->with('thanh_cong', 'Đã lưu hồ sơ.');
     }
 }

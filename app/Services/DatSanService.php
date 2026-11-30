@@ -70,7 +70,6 @@ class DatSanService
             $this->loi('Giờ này đã qua.');
         }
 
-        $this->nhaChoQuaHan();
         $dangGiu = DatSan::where('khach_id', $khach->id)->where('trang_thai', 'cho_thanh_toan')->count();
         if ($dangGiu >= self::SO_DON_CHO_TOI_DA) {
             $this->loi('Bạn đang giữ '.$dangGiu.' khung chưa cọc. Hãy cọc hoặc huỷ bớt trước khi giữ thêm.');
@@ -506,7 +505,7 @@ class DatSanService
         }
         // Đặt sân thường → kèo "chưa đặt sân" trùng khung giờ tự huỷ. Đơn do kèo tự chốt thì KeoService tự quét (trừ chính kèo đó).
         if (! str_starts_with((string) ($cot['ghi_chu'] ?? ''), 'Kèo #')) {
-            app(KeoService::class)->quetKeoTruocMatSan();
+            dispatch(fn () => app(KeoService::class)->quetKeoTruocMatSan())->afterCommit();
         }
 
         return $don;

@@ -49,7 +49,7 @@ Route::get('/keo', [KeoController::class, 'index'])->name('keo.index');
 Route::get('/keo/{keo}', [KeoController::class, 'show'])->whereNumber('keo')->name('keo.show');
 Route::get('/doi', [DoiController::class, 'index'])->name('doi.index');
 Route::get('/doi/{doi}', [DoiController::class, 'show'])->name('doi.show');
-Route::get('/cau-thu/{user}', [CauThuController::class, 'show'])->whereNumber('user')->name('cau-thu.show');
+Route::get('/cau-thu/{user:ma_cong_khai}', [CauThuController::class, 'show'])->middleware('throttle:60,1')->name('cau-thu.show');
 Route::get('/giai-dau', [GiaiDauController::class, 'index'])->name('giai-dau.index');
 Route::get('/giai-dau/{giaiDau}', [GiaiDauController::class, 'show'])->name('giai-dau.show');
 

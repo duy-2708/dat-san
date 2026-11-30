@@ -65,6 +65,15 @@ class User extends Authenticatable implements MustVerifyEmail
             $user->email = mb_strtolower(trim($user->email));
             $user->email_chuan_hoa = ChuanHoa::email($user->email);
         });
+        static::creating(function (User $user) {
+            $user->ma_cong_khai ??= \Illuminate\Support\Str::random(16);
+        });
+    }
+
+    /** Link hồ sơ cầu thủ công khai: dùng mã ngẫu nhiên, không lộ id tăng dần. */
+    public function linkCauThu(): string
+    {
+        return route('cau-thu.show', ['user' => $this->ma_cong_khai]);
     }
 
     // ---- Quan hệ ----

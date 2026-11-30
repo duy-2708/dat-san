@@ -22,7 +22,7 @@
                 </div>
                 <div class="small text-muted mt-1">{{ $u->uyTinNhan() }}</div>
                 <div class="d-flex gap-1 justify-content-center mt-2">
-                    <a href="{{ route('cau-thu.show', $u) }}" class="btn btn-sm btn-success">Hồ sơ cầu thủ</a>
+                    <a href="{{ $u->linkCauThu() }}" class="btn btn-sm btn-success">Hồ sơ cầu thủ</a>
                     <a href="{{ route('khach.doi.create') }}" class="btn btn-sm btn-primary">Tạo đội</a>
                 </div>
                 @foreach ($u->doiDangChoi as $doi)

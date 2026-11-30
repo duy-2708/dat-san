@@ -122,7 +122,7 @@ class DoiGiaiDauTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         // Thành tích hiện trên hồ sơ cầu thủ và trang đội
-        $this->get('/cau-thu/'.$dts['Đội A']->id)->assertOk()->assertSee('Cúp Test')->assertSee('Vô địch');
+        $this->get('/cau-thu/'.$dts['Đội A']->ma_cong_khai)->assertOk()->assertSee('Cúp Test')->assertSee('Vô địch');
         $this->get('/doi/'.Doi::find($id('Đội A'))->slug)->assertSee('Vô địch');
         $this->get('/giai-dau/'.$g->slug)->assertOk()->assertSee('Đội C');
 
@@ -151,14 +151,14 @@ class DoiGiaiDauTest extends TestCase
         $u = User::factory()->create();
 
         $this->actingAs($u)->put('/ho-so', ['name' => 'Tên Mới', 'vi_tri_so_truong' => 'thu_mon', 'anh' => UploadedFile::fake()->image('a.jpg')])
-            ->assertRedirect("/cau-thu/{$u->id}");
+            ->assertRedirect("/cau-thu/{$u->ma_cong_khai}");
 
         $u->refresh();
         $this->assertSame('Tên Mới', $u->name);
         $this->assertSame('thu_mon', $u->vi_tri_so_truong);
         Storage::disk('public')->assertExists($u->anh_dai_dien);
-        $this->get("/cau-thu/{$u->id}")->assertSee('Thủ môn');
+        $this->get("/cau-thu/{$u->ma_cong_khai}")->assertSee('Thủ môn');
 
-        $this->get('/cau-thu/'.User::factory()->chuSan()->create()->id)->assertNotFound(); // hồ sơ chỉ cho khách
+        $this->get('/cau-thu/'.User::factory()->chuSan()->create()->ma_cong_khai)->assertNotFound(); // hồ sơ chỉ cho khách
     }
 }
