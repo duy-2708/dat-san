@@ -23,7 +23,11 @@ class CreateNewUser implements CreatesNewUsers
 
         Validator::make($input, [
             'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email', function (string $attribute, mixed $value, \Closure $fail) {
+                if (\App\Support\EmailTamThoi::coTheTam($value)) {
+                    $fail('Email tạm thời không được chấp nhận. Vui lòng dùng email thật.');
+                }
+            }],
             'email_chuan_hoa' => ['unique:users,email_chuan_hoa'],
             'so_dien_thoai' => ['required', 'regex:'.ChuanHoa::REGEX_SDT, 'unique:users,so_dien_thoai'],
             'password' => $this->passwordRules(),
