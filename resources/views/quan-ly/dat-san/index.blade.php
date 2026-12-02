@@ -54,6 +54,24 @@
 
 <p class="small mb-3"><a href="{{ route('quan-ly.co-dinh.index') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-calendar-check"></i> Đặt cố định theo tuần</a></p>
 
+@if ($khieuNais->isNotEmpty())
+<div class="card border-warning mb-3"><div class="card-body">
+    <h2 class="h6"><i class="bi bi-chat-square-text"></i> Khiếu nại báo chuyển khoản sai <span class="badge bg-warning text-dark">{{ $khieuNais->count() }}</span></h2>
+    @foreach ($khieuNais as $d)
+        <div class="border-top pt-2 mt-2 small">
+            <div><strong>{{ $d->ma_don }}</strong> · {{ $d->san->ten }} · {{ $d->khach?->name }}</div>
+            <div class="mt-1">Lý do: {{ $d->khieu_nai_ly_do }}</div>
+            <a href="{{ route('quan-ly.dat-san.bill', ['datSan' => $d, 'loai' => 'khieu_nai']) }}" target="_blank"><i class="bi bi-image"></i> Xem ảnh khiếu nại</a>
+            <form method="POST" action="{{ route('quan-ly.dat-san.khieu-nai.xu-ly', $d) }}" class="mt-2 d-flex gap-2">
+                @csrf @method('PATCH')
+                <button name="dong_y" value="1" class="btn btn-sm btn-success">Chấp nhận, hoàn uy tín</button>
+                <button name="dong_y" value="0" class="btn btn-sm btn-outline-secondary">Từ chối</button>
+            </form>
+        </div>
+    @endforeach
+</div></div>
+@endif
+
 {{-- CHỜ THU TIỀN SÂN --}}
 <h2 class="h6 mt-4"><i class="bi bi-cash-coin text-success"></i> Chờ thu tiền sân <span class="badge bg-success">{{ $choThu->count() }}</span></h2>
 <p class="small text-muted">Lượt đã tới giờ đá (online lẫn tại chỗ). Đá xong thu tiền khách rồi bấm "Tiền mặt" hoặc "Online" — số tiền vào doanh thu tháng của đúng sân đó.</p>

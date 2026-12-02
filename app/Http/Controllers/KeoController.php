@@ -15,6 +15,7 @@ use App\Services\KeoService;
 use Carbon\Carbon;
 use App\Support\ChuanHoa;
 use App\Support\VietQr;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -22,6 +23,8 @@ use Illuminate\View\View;
 
 class KeoController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(private KeoService $keo)
     {
     }
@@ -263,6 +266,7 @@ class KeoController extends Controller
 
     public function baoKetQua(Request $request, Keo $keo): RedirectResponse
     {
+        $this->authorize('baoKetQua', $keo);
         $d = $request->validate(['ket_qua' => ['required', Rule::in(array_keys(Keo::KET_QUA))]]);
         $k = $this->keo->baoKetQua($request->user(), $keo, $d['ket_qua']);
 
@@ -292,6 +296,7 @@ class KeoController extends Controller
 
     public function huy(Request $request, Keo $keo): RedirectResponse
     {
+        $this->authorize('huy', $keo);
         $this->keo->huyKeo($request->user(), $keo);
 
         return redirect()->route('khach.tai-khoan')->with('thanh_cong', 'Đã huỷ kèo.');

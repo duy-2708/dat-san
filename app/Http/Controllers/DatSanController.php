@@ -57,6 +57,21 @@ class DatSanController extends Controller
         return redirect()->route('dat-san.thanh-toan', $don);
     }
 
+    public function khieuNaiForm(Request $request, DatSan $datSan): \Illuminate\View\View
+    {
+        abort_unless((int) $datSan->khach_id === $request->user()->id, 404);
+
+        return view('khach.khieu-nai', ['don' => $datSan]);
+    }
+
+    public function khieuNai(Request $request, DatSan $datSan): RedirectResponse
+    {
+        $request->validate(['ly_do' => ['required', 'string', 'max:500'], 'bill' => ['required', 'image', 'max:5120']], ['bill.required' => 'Bạn cần tải ảnh biên lai hoặc sao kê.']);
+        $this->datSan->guiKhieuNai($datSan, $request->user(), (string) $request->input('ly_do'), $request->file('bill'));
+
+        return redirect()->route('khach.thanh-toan')->with('thanh_cong', 'Đã gửi khiếu nại. Chủ sân sẽ xem xét.');
+    }
+
     public function daChuyen(Request $request, DatSan $datSan): RedirectResponse
     {
         $request->validate(['bill' => ['required', 'image', 'max:5120']], ['bill.required' => 'Bạn cần tải ảnh chụp biên lai chuyển khoản.']);

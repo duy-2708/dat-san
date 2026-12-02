@@ -23,7 +23,6 @@ class DatSanController extends Controller
 
     public function index(Request $request): View
     {
-        $this->datSan->nhaChoQuaHan();
         $chuSanId = $request->user()->idChuSanQuanLy();
         $ngay = rescue(fn () => Carbon::parse((string) $request->query('ngay', today()->toDateString())), today(), false);
 
@@ -31,6 +30,7 @@ class DatSanController extends Controller
 
         return view('quan-ly.dat-san.index', [
             'ngay' => $ngay,
+            'khieuNais' => (clone $base)->whereNotNull('khieu_nai_luc')->whereNull('khieu_nai_xu_ly_luc')->get(),
             'choCoc' => (clone $base)->where('trang_thai', 'cho_thanh_toan')
                 ->whereNotIn('id', \App\Models\Keo::where('trang_thai', 'cho_coc')->whereNotNull('dat_san_id')->select('dat_san_id'))
                 ->orderByRaw('bao_da_chuyen_luc is null')->orderBy('giu_cho_den')->get(),
@@ -154,8 +154,18 @@ class DatSanController extends Controller
     public function bill(DatSan $datSan): \Symfony\Component\HttpFoundation\Response
     {
         Gate::authorize('view', $datSan);
-        abort_unless($datSan->anh_bill_chuyen, 404);
+        $duong = request('loai') === 'khieu_nai' ? $datSan->anh_khieu_nai : $datSan->anh_bill_chuyen;
+        abort_unless($duong, 404);
 
-        return \Illuminate\Support\Facades\Storage::disk('local')->response($datSan->anh_bill_chuyen);
+        return \Illuminate\Support\Facades\Storage::disk('local')->response($duong);
+    }
+
+    public function xuLyKhieuNai(Request $request, DatSan $datSan): RedirectResponse
+    {
+        Gate::authorize('view', $datSan);
+        $d = $request->validate(['dong_y' => ['required', 'boolean']]);
+        $this->datSan->xuLyKhieuNai($datSan, (bool) $d['dong_y']);
+
+        return back()->with('thanh_cong', $d['dong_y'] ? 'Đã chấp nhận khiếu nại, hoàn uy tín cho khách.' : 'Đã từ chối khiếu nại.');
     }
 }

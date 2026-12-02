@@ -55,7 +55,7 @@ class DoiGiaiDauTest extends TestCase
         $this->assertSame('cho_duyet', $tv->trang_thai);
 
         // Người khác không duyệt được
-        $this->actingAs(User::factory()->create())->patch("/thanh-vien-doi/{$tv->id}/duyet", ['dong_y' => 1])->assertSessionHasErrors('doi');
+        $this->actingAs(User::factory()->create())->patch("/thanh-vien-doi/{$tv->id}/duyet", ['dong_y' => 1])->assertForbidden();
 
         $this->actingAs($dt)->patch("/thanh-vien-doi/{$tv->id}/duyet", ['dong_y' => 1])->assertSessionHasNoErrors();
         $this->assertTrue($doi->laThanhVien($u));
@@ -160,5 +160,18 @@ class DoiGiaiDauTest extends TestCase
         $this->get("/cau-thu/{$u->ma_cong_khai}")->assertSee('Thủ môn');
 
         $this->get('/cau-thu/'.User::factory()->chuSan()->create()->ma_cong_khai)->assertNotFound(); // hồ sơ chỉ cho khách
+    }
+
+    public function test_nguoi_ngoai_doi_khong_quan_ly_duoc_thanh_vien(): void
+    {
+        $dt = User::factory()->create();
+        $doi = $this->taoDoi($dt, 'Đội Policy');
+        $ngoai = User::factory()->create();
+
+        $this->actingAs($ngoai)->post("/doi/{$doi->slug}/thanh-vien", ['tim' => 'x@y.com'])->assertForbidden();
+
+        $this->actingAs($ngoai)->post("/doi/{$doi->slug}/xin-vao")->assertSessionHasNoErrors();
+        $tv = ThanhVienDoi::where('user_id', $ngoai->id)->firstOrFail();
+        $this->actingAs(User::factory()->create())->patch("/thanh-vien-doi/{$tv->id}/duyet", ['dong_y' => 1])->assertForbidden();
     }
 }

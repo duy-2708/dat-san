@@ -127,6 +127,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::patch('/dat-san/{datSan}/da-thu', [QuanLyDatSanController::class, 'daThu'])->name('dat-san.da-thu');
             Route::get('/dat-san/{datSan}/bill', [QuanLyDatSanController::class, 'bill'])->name('dat-san.bill');
             Route::patch('/dat-san/{datSan}/khong-thay-tien', [QuanLyDatSanController::class, 'khongThayTien'])->name('dat-san.khong-thay-tien');
+            Route::patch('/dat-san/{datSan}/khieu-nai', [QuanLyDatSanController::class, 'xuLyKhieuNai'])->name('dat-san.khieu-nai.xu-ly');
             Route::patch('/dat-san/{datSan}/khong-tra-du', [QuanLyDatSanController::class, 'khongTraDu'])->name('dat-san.khong-tra-du'); // Policy: chỉ chủ sân
             Route::patch('/dat-san/{datSan}/huy', [QuanLyDatSanController::class, 'huy'])->name('dat-san.huy');       // Policy: chỉ chủ sân
             Route::patch('/dat-san/{datSan}/da-hoan', [QuanLyDatSanController::class, 'daHoan'])->name('dat-san.da-hoan'); // Policy: chỉ chủ sân
@@ -234,6 +235,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/giai-dau/{giaiDau}/dang-ky', [GiaiDauController::class, 'dangKy'])->name('giai-dau.dang-ky');
             Route::post('/dat-san', [DatSanController::class, 'store'])->name('dat-san.store');
             Route::post('/dat-san/{datSan}/da-chuyen', [DatSanController::class, 'daChuyen'])->name('dat-san.da-chuyen');
+            Route::get('/dat-san/{datSan}/khieu-nai', [DatSanController::class, 'khieuNaiForm'])->name('dat-san.khieu-nai');
+            Route::post('/dat-san/{datSan}/khieu-nai', [DatSanController::class, 'khieuNai'])->name('dat-san.khieu-nai.store');
         });
     });
 });

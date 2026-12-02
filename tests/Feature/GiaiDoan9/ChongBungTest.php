@@ -109,4 +109,29 @@ class ChongBungTest extends TestCase
         $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")])->assertSessionHasErrors('dat_san');
         $this->assertNull($don->fresh()->bao_da_chuyen_luc);
     }
+
+    public function test_khieu_nai_hoan_uy_tin_khi_chu_san_chap_nhan(): void
+    {
+        Storage::fake('local');
+        $khach = User::factory()->create();
+        $this->datOnline($khach, $this->a, '17:00');
+        $don = DatSan::firstOrFail();
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/da-chuyen", ["bill" => UploadedFile::fake()->image("bill.jpg")])->assertSessionHasNoErrors();
+        $this->actingAs($this->chu)->patch("/quan-ly/dat-san/{$don->ma_don}/khong-thay-tien")->assertSessionHasNoErrors();
+        $diem = $khach->fresh()->diem_uy_tin;
+
+        $this->actingAs($khach)->post("/dat-san/{$don->ma_don}/khieu-nai", ['ly_do' => 'Đã chuyển, có sao kê', 'bill' => UploadedFile::fake()->image('kn.jpg')])->assertSessionHasNoErrors()->assertSessionHas('thanh_cong');
+        $this->actingAs($this->chu)->patch("/quan-ly/dat-san/{$don->ma_don}/khieu-nai", ['dong_y' => 1])->assertSessionHasNoErrors()->assertSessionHas('thanh_cong');
+
+        $this->assertSame($diem + \App\Services\DatSanService::PHAT_BAO_SAI, $khach->fresh()->diem_uy_tin);
+        Storage::disk('local')->assertExists($don->fresh()->anh_khieu_nai);
+    }
+
+    public function test_nguoi_khac_khong_xem_duoc_form_khieu_nai(): void
+    {
+        $khach = User::factory()->create();
+        $this->datOnline($khach, $this->a, '17:00');
+        $don = DatSan::firstOrFail();
+        $this->actingAs(User::factory()->create())->get("/dat-san/{$don->ma_don}/khieu-nai")->assertNotFound();
+    }
 }

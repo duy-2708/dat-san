@@ -302,6 +302,7 @@ class DatSanService
 
     public const PHUT_GIU_SAU_BAO_CHUYEN = 15;
     public const PHAT_BAO_SAI = 5;
+    public const NGAY_KHIEU_NAI = 3;
     public const PHAT_KHONG_TRA_DU = 20;
     public const NGAY_CAM = 30;
 
@@ -355,7 +356,7 @@ class DatSanService
                 $k->forceFill(['cam_dat_den' => now()->addDays(self::NGAY_CAM), 'ly_do_cam_dat' => 'báo chuyển khoản sai 2 lần trong 30 ngày'])->save();
             }
         });
-        BaoTin::gui($don->khach_id, 'Bị trừ '.self::PHAT_BAO_SAI.' uy tín', 'Chủ sân không thấy tiền cọc đơn '.$don->ma_don.' bạn báo đã chuyển. Đơn đã huỷ.', route('khach.thanh-toan'), 'exclamation-triangle');
+        BaoTin::gui($don->khach_id, 'Bị trừ '.self::PHAT_BAO_SAI.' uy tín', 'Chủ sân không thấy tiền cọc đơn '.$don->ma_don.' bạn báo đã chuyển. Đơn đã huỷ. Nếu bạn đã chuyển, hãy khiếu nại trong '.self::NGAY_KHIEU_NAI.' ngày.', route('khach.dat-san.khieu-nai', $don), 'exclamation-triangle');
 
         return $don;
     }
@@ -403,6 +404,44 @@ class DatSanService
             });
 
         return $so;
+    }
+
+    public function guiKhieuNai(DatSan $don, User $khach, string $lyDo, \Illuminate\Http\UploadedFile $bill): DatSan
+    {
+        if ((int) $don->khach_id !== $khach->id || $don->trang_thai !== 'da_huy' || ! str_contains((string) $don->ly_do_huy, 'chuyển khoản sai')) {
+            $this->loi('Đơn này không thể khiếu nại.');
+        }
+        if ($don->khieu_nai_luc) {
+            $this->loi('Bạn đã khiếu nại đơn này rồi.');
+        }
+        if (! $don->huy_luc || $don->huy_luc->lt(now()->subDays(self::NGAY_KHIEU_NAI))) {
+            $this->loi('Đã quá '.self::NGAY_KHIEU_NAI.' ngày để khiếu nại.');
+        }
+        $don->forceFill(['khieu_nai_luc' => now(), 'khieu_nai_ly_do' => $lyDo, 'anh_khieu_nai' => $bill->store('bill-khieu-nai', 'local')])->save();
+        BaoTin::gui($don->san->chu_san_id, 'Khiếu nại đơn '.$don->ma_don, 'Khách khiếu nại báo chuyển khoản sai. Xem ảnh và xử lý.', route('quan-ly.dat-san.index'), 'chat-square-text');
+
+        return $don;
+    }
+
+    public function xuLyKhieuNai(DatSan $don, bool $dongY): DatSan
+    {
+        if (! $don->khieu_nai_luc || $don->khieu_nai_xu_ly_luc) {
+            $this->loi('Không có khiếu nại chờ xử lý.');
+        }
+        DB::transaction(function () use ($don, $dongY) {
+            $don->forceFill(['khieu_nai_dong_y' => $dongY, 'khieu_nai_xu_ly_luc' => now()])->save();
+            if ($dongY) {
+                $k = User::lockForUpdate()->findOrFail($don->khach_id);
+                $k->forceFill(['diem_uy_tin' => $k->diem_uy_tin + self::PHAT_BAO_SAI])->save();
+                $this->ghiUyTin($k, self::PHAT_BAO_SAI, 'khieu_nai_dung', 'Đơn '.$don->ma_don);
+            }
+        });
+        BaoTin::gui($don->khach_id,
+            $dongY ? 'Khiếu nại được chấp nhận' : 'Khiếu nại bị từ chối',
+            $dongY ? 'Chủ sân đã xác nhận bạn chuyển khoản. Bạn được hoàn '.self::PHAT_BAO_SAI.' uy tín.' : 'Chủ sân giữ nguyên quyết định cho đơn '.$don->ma_don.'.',
+            route('khach.thanh-toan'), $dongY ? 'check-circle' : 'x-circle');
+
+        return $don;
     }
 
     private function ghiUyTin(User $u, int $thayDoi, string $lyDo, string $ghiChu): void

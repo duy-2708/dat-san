@@ -9,6 +9,7 @@ use App\Models\TranDau;
 use App\Models\User;
 use App\Services\DoiService;
 use App\Support\ChuanHoa;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +17,8 @@ use Illuminate\View\View;
 
 class DoiController extends Controller
 {
+    use AuthorizesRequests;
+
     public function __construct(private DoiService $doi)
     {
     }
@@ -90,6 +93,7 @@ class DoiController extends Controller
 
     public function themThanhVien(Request $request, Doi $doi): RedirectResponse
     {
+        $this->authorize('quanLy', $doi);
         $d = $request->validate(['tim' => ['required', 'string', 'max:255'], 'so_ao' => ['nullable', 'integer', 'min:0', 'max:99']]);
         $tv = User::where('email', mb_strtolower(trim($d['tim'])))->orWhere('so_dien_thoai', ChuanHoa::soDienThoai($d['tim']))->first();
         if (! $tv) {
@@ -102,6 +106,7 @@ class DoiController extends Controller
 
     public function duyet(Request $request, ThanhVienDoi $thanhVien): RedirectResponse
     {
+        $this->authorize('duyetThanhVien', $thanhVien->doi);
         $this->doi->duyet($request->user(), $thanhVien, $request->boolean('dong_y'));
 
         return back()->with('thanh_cong', $request->boolean('dong_y') ? 'Đã nhận vào đội.' : 'Đã từ chối.');
@@ -109,6 +114,7 @@ class DoiController extends Controller
 
     public function roi(Request $request, ThanhVienDoi $thanhVien): RedirectResponse
     {
+        $this->authorize('roi', [$thanhVien->doi, $thanhVien]);
         $this->doi->roiDoi($request->user(), $thanhVien);
 
         return back()->with('thanh_cong', 'Đã cập nhật thành viên.');
@@ -116,6 +122,7 @@ class DoiController extends Controller
 
     public function chuyenDoiTruong(Request $request, Doi $doi): RedirectResponse
     {
+        $this->authorize('quanLy', $doi);
         $moi = User::findOrFail((int) $request->input('user_id'));
         $this->doi->chuyenDoiTruong($request->user(), $doi, $moi);
 
